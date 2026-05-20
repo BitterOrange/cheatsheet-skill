@@ -64,6 +64,12 @@
 \renewcommand{\arraystretch}{0.82}
 
 \begin{document}
+% Balanced multicols: on each page the 6 columns are filled to equal height.
+% Free space appears as a uniform band at the bottom of ALL columns of the last
+% page, not as one short column. If the last page ends up with 5 full columns and
+% 1 short one, a large unbreakable block (tall \resizebox table, big \feq matrix,
+% or a long list) defeated balancing - split/move/shorten it, or add a manual
+% \columnbreak. Do not use multicols* or \raggedcolumns.
 \begin{multicols}{6}
 \RaggedRight
 

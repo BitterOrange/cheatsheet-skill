@@ -78,14 +78,31 @@ To inspect the result, render to images and Read them (the source PDF may be pas
 pdftoppm -png -r 150 cheatsheet.pdf pg     # -> pg-1.png, pg-2.png
 ```
 
-Read `pg-*.png`, check for column-rule overlap, cramped tables, or a near-empty page 2, then delete the PNGs.
+Read `pg-*.png`, check for column-rule overlap and cramped tables, judge free space per the next section, then delete the PNGs.
+
+## Reading the layout: the 6 columns are equal height
+
+`multicols` is the balanced variant, so within a single page the 6 columns are filled to (nearly) the **same height**. Free space is therefore a **uniform whitespace band along the bottom of all 6 columns of the last page** - never a single short column next to five full ones. Read it this way:
+
+- **Page 1**: should be 6 full columns, bottom to bottom. If page 1 has slack, the document is underfull overall.
+- **Last page (page 2)**: all 6 columns should end at the same vertical line. The empty band below that line, as a fraction of column height, is your slack. Estimate slack from that band across the whole page, not from one column.
+- **Target end states**: all columns full (band ~0), or all columns equally partial (e.g. all ~80%, all ~50%). A page where columns 1-5 are full and column 6 is at 40% is a **defect**, not "60% free in column 6".
+
+When you see unequal column heights on the last page, the layout failed to balance - do not treat the short column as the only place to add content. Causes and fixes:
+
+- **A large unbreakable block** (a tall `\resizebox` table, a big matrix in `\feq`, or a long `itemize`/`enumerate` that won't split) forces a break and starves the next column. Fix: split the list into two shorter lists, move the block earlier, or shorten it.
+- **A stray `\columnbreak`** left in the body. Remove it.
+- **Accidental `multicols*`** (the non-balancing variant). The template uses plain `\begin{multicols}{6}`; keep it. Do not add `\raggedcolumns`.
+- **Last-resort balancing**: if content genuinely cannot be made granular enough, insert `\columnbreak` by hand at sensible points so the columns end evenly.
+
+Only after the last-page columns are equal height should you judge whether to add or cut content.
 
 ## Density Tuning
 
-The template fills 2 pages at 5.3pt / 6 columns. Adjust only these knobs, re-checking page count after each change:
+The template fills 2 pages at 5.3pt / 6 columns. Judge fill from the balanced-column band described above, not from any single column. Adjust only these knobs, re-checking page count after each change:
 
 - **Over 2 pages**: drop body font 0.1-0.2pt (`\renewcommand{\normalsize}{\fontsize{...}{...}}` and the matching `\subsection*` size), or trim the least testable content, or remove duplicate definitions. 5.0-5.2pt is the readable floor - do not go below without telling the user.
-- **Page 2 mostly empty**: add more detail from the slides, or nudge font up slightly.
+- **Last page band is large** (all columns equally short): add more detail from the slides, or nudge font up slightly. If instead the columns are unequal, that is a balance defect - fix it per the section above before adding content.
 - Margins (2.2mm), `\columnsep` (2.5pt), `\parskip`, and `\arraystretch` are already near minimum; change them only as a last resort.
 - `ragged2e`'s `\RaggedRight` is intentional (text not justified, prints clean). Keep it.
 
