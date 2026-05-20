@@ -12,7 +12,7 @@ Given your lecture decks, the skill:
 - Lays it out landscape A4, 6 columns, ~5.3pt, ragged-right - tuned to fill two pages.
 - Keeps display math and wide tables inside the column rules with an auto-shrink macro (`\feq`) and `\resizebox`, so nothing overflows.
 - If you point it at past papers / an exam base, builds dedicated `[EXAM]` sections that cite the year and question number.
-- Compiles, verifies the page count is 2 with zero overfull boxes, and renders the result to images for a visual check.
+- Compiles, verifies the page count is 2 with zero overfull boxes, and **measures** how full the last page is (renders to a 1-bit bitmap and finds the last inked row) instead of eyeballing it.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 ---
 name: cheatsheet
 description: This skill should be used when the user wants to build an exam cheatsheet / revision sheet / "cheat sheet" / 速查表 from course lecture slides (PDF or PPTX, required) and optionally past papers or an exam base. Produces a single dense LaTeX file that compiles to exactly 2 A4 pages (one sheet, double-sided), 6-column landscape, with auto-fitting formulas and tables. Trigger when the user says things like "make a cheatsheet for this course", "为这门课做一个 cheatsheet", "compress my notes onto one A4", "exam crib sheet from these slides".
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Exam Cheatsheet Builder
@@ -85,10 +85,32 @@ Read `pg-*.png`, check for column-rule overlap and cramped tables, judge free sp
 `multicols` is the balanced variant, so within a single page the 6 columns are filled to (nearly) the **same height**. Free space is therefore a **uniform whitespace band along the bottom of all 6 columns of the last page** - never a single short column next to five full ones. Read it this way:
 
 - **Page 1**: should be 6 full columns, bottom to bottom. If page 1 has slack, the document is underfull overall.
-- **Last page (page 2)**: all 6 columns should end at the same vertical line. The empty band below that line, as a fraction of column height, is your slack. Estimate slack from that band across the whole page, not from one column.
+- **Last page (page 2)**: all 6 columns should end at the same vertical line. The empty band below that line, as a fraction of column height, is your slack. Read it from the whole page, not from one column.
 - **Target end states**: all columns full (band ~0), or all columns equally partial (e.g. all ~80%, all ~50%). A page where columns 1-5 are full and column 6 is at 40% is a **defect**, not "60% free in column 6".
 
-When you see unequal column heights on the last page, the layout failed to balance - do not treat the short column as the only place to add content. Causes and fixes:
+### Measure the fill, do not eyeball it
+
+Visual estimation of fill is the single biggest source of error - do not trust it. Because the last page is balanced, its **lowest ink point equals the common column height**, which is a reliable proxy for "how full". Measure it by rendering the page to a monochrome bitmap and finding the last row that contains ink:
+
+```bash
+# 1. Render ONLY the last page to a 1-bit PBM (P4). For a 2-page sheet, page 2:
+pdftoppm -mono -r 50 -f 2 -l 2 cheatsheet.pdf _p     # -> _p-2.pbm
+# 2. Report the fill ratio (last inked row / page height):
+perl measure-fill.pl _p-2.pbm
+# 3. Clean up:
+rm -f _p-*.pbm
+```
+
+`measure-fill.pl` ships with this skill (next to `SKILL.md`). It prints e.g. `fill=93.1%`. Why this is robust:
+
+- It measures **actual rendered ink**, not a visual guess - this removes the root cause of misjudgment.
+- PBM `P4` is a raw packed bitmap: parsing needs no zlib/PNG/image library, just perl. It works even where ImageMagick, Ghostscript, or Python/PIL are unavailable, as long as `pdftoppm` (poppler) and `perl` exist.
+- 50 DPI locates the fill line to ~1-2% and the files are tiny and fast.
+- It only matters on the **last page**; non-final multicols pages are full by construction, so page 1 always measures ~100%. If the document had a footer/page number it would skew the reading toward 100%, but this template has none.
+
+Still Read one PNG (`pdftoppm -png -r 150 ...`) to eyeball column-rule overlap and cramped tables - but decide fill from the measured percentage, not the picture.
+
+When the last page columns are unequal in height (the balance defect above shows up as the measured fill being high while a column is visibly short), the layout failed to balance - do not treat the short column as the only place to add content. Causes and fixes:
 
 - **A large unbreakable block** (a tall `\resizebox` table, a big matrix in `\feq`, or a long `itemize`/`enumerate` that won't split) forces a break and starves the next column. Fix: split the list into two shorter lists, move the block earlier, or shorten it.
 - **A stray `\columnbreak`** left in the body. Remove it.
@@ -99,10 +121,11 @@ Only after the last-page columns are equal height should you judge whether to ad
 
 ## Density Tuning
 
-The template fills 2 pages at 5.3pt / 6 columns. Judge fill from the balanced-column band described above, not from any single column. Adjust only these knobs, re-checking page count after each change:
+The template fills 2 pages at 5.3pt / 6 columns. Judge fill from the **measured** last-page percentage (see "Measure the fill" above), not from any single column or by eye. Aim for a last-page fill of **~92-96%**. Adjust only these knobs, re-checking page count after each change:
 
 - **Over 2 pages**: drop body font 0.1-0.2pt (`\renewcommand{\normalsize}{\fontsize{...}{...}}` and the matching `\subsection*` size), or trim the least testable content, or remove duplicate definitions. 5.0-5.2pt is the readable floor - do not go below without telling the user.
-- **Last page band is large** (all columns equally short): add more detail from the slides, or nudge font up slightly. If instead the columns are unequal, that is a balance defect - fix it per the section above before adding content.
+- **Measured fill well below ~92%**: add more detail from the slides, or nudge font up slightly. Add content in **small batches and re-measure** - new material reflows across all 6 balanced columns, so fill rises slowly and non-linearly; do not try to hit the target in one shot.
+- **Columns unequal while fill reads high**: that is a balance defect - fix it per the section above before adding content.
 - Margins (2.2mm), `\columnsep` (2.5pt), `\parskip`, and `\arraystretch` are already near minimum; change them only as a last resort.
 - `ragged2e`'s `\RaggedRight` is intentional (text not justified, prints clean). Keep it.
 
@@ -111,4 +134,4 @@ The template fills 2 pages at 5.3pt / 6 columns. Judge fill from the balanced-co
 - No em dashes, smart quotes, or decorative Unicode. Plain hyphens and straight quotes only. Output must be copy-paste safe.
 - After any edit, recompile and confirm the page count is still 2 before reporting done.
 - Report the final page count and that Overfull is zero.
-- Consider writing a short `CLAUDE.md` in the cheatsheet's directory recording the 2-page constraint, build commands, and that the PDF may be password-protected (render with `pdftoppm` to inspect), so future sessions stay consistent.
+- Consider writing a short `CLAUDE.md` in the cheatsheet's directory recording the 2-page constraint, build commands, the fill-measurement commands (`pdftoppm -mono ...` + `measure-fill.pl`), and that the PDF may be password-protected (render with `pdftoppm` to inspect), so future sessions stay consistent.
