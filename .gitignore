@@ -1,0 +1,15 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.fls
+*.fdb_latexmk
+
+# Generated PDFs (built from source)
+cheatsheet.pdf
+
+# Visual-check renders
+pg-*.png
+prev-*.png

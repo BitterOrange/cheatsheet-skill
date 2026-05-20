@@ -1,0 +1,99 @@
+\documentclass[10pt,landscape,a4paper]{article}
+\usepackage[landscape,top=2.2mm,bottom=2.2mm,left=2.2mm,right=2.2mm]{geometry}
+\usepackage{multicol}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{etoolbox}
+\usepackage{soul}
+\usepackage{mdframed}
+\usepackage{graphicx}
+\usepackage{ragged2e}
+
+% Highlight colors for exam-relevant content
+\definecolor{examyellow}{RGB}{255,255,180}
+\definecolor{examred}{RGB}{200,0,0}
+\definecolor{examblue}{RGB}{0,60,180}
+\newcommand{\examhl}[1]{\colorbox{examyellow}{#1}}
+\newcommand{\examkey}[1]{\textcolor{examred}{\textbf{#1}}}
+\newcommand{\exambox}[1]{\fbox{\parbox{\linewidth-2\fboxsep-2\fboxrule}{\small #1}}}
+
+% Display equation that auto-shrinks to column width only if it would overflow.
+% Use this INSTEAD of $$...$$ for every display equation.
+\newcommand{\feq}[1]{%
+  \sbox0{$\displaystyle #1$}%
+  \ifdim\wd0>\columnwidth
+    \[\resizebox{\columnwidth}{!}{\usebox0}\]%
+  \else
+    \[#1\]%
+  \fi}
+
+% --- Density knobs. 5.3pt/6 columns fills 2 A4 pages. ---
+% Readable floor is ~5.0-5.2pt. To gain space: drop font 0.1-0.2pt or trim content.
+% To loosen (rare): raise font, but re-check page count after.
+\renewcommand{\normalsize}{\fontsize{5.3pt}{5.8pt}\selectfont}
+\normalsize
+
+\titleformat{\section}{\normalfont\bfseries\fontsize{5.9pt}{6.4pt}\selectfont\color{blue!70!black}}{}{0em}{}[\vspace{-1.5pt}\hrule\vspace{0.5pt}]
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{5.3pt}{5.8pt}\selectfont}{}{0em}{}
+\titlespacing{\section}{0pt}{1.1pt}{0.3pt}
+\titlespacing{\subsection}{0pt}{0.7pt}{0pt}
+
+\setlist[itemize]{leftmargin=1.1em,topsep=0pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+\setlist[enumerate]{leftmargin=1.4em,topsep=0pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+
+\setlength{\parskip}{0.15pt}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{2.5pt}
+\setlength{\columnseprule}{0.1pt}
+
+% Tighten display-math spacing (many exam equations)
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0.5pt}
+\setlength{\belowdisplayshortskip}{0.5pt}
+
+% Make all tabulars use the same small font as body text
+\AtBeginEnvironment{tabular}{\fontsize{5.2pt}{5.8pt}\selectfont}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{0.82}
+
+\begin{document}
+\begin{multicols}{6}
+\RaggedRight
+
+%% ============================================================
+\section*{ChN: Topic Title}
+%% ============================================================
+
+\subsection*{A Concept}
+\begin{itemize}
+  \item \textbf{Key term}: short technical definition.
+  \item Ordered/priority list, A-vs-B contrast, specs, API signatures go here.
+\end{itemize}
+
+% Display math: ALWAYS use \feq{...}, never $$...$$
+\feq{I = I_L k_d(\mathbf{n}\cdot\mathbf{l}) + I_L k_s(\mathbf{r}\cdot\mathbf{v})^n + I_a k_a}
+
+% Wide table: wrap in \resizebox so it never crosses the column rule
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}llll@{}}
+\toprule
+Col A & Col B & Col C & Col D \\
+\midrule
+x & y & z & w \\
+\bottomrule
+\end{tabular}}
+
+%% ============================================================
+\section*{\examkey{[EXAM] Topic Seen In Past Papers (2017, 2019)}}
+%% ============================================================
+\examkey{Example (2017 Q5)}: state the problem, then the worked formula.
+\feq{M = R_z(45^\circ)\cdot T(2,4,6)}
+
+\end{multicols}
+\end{document}
