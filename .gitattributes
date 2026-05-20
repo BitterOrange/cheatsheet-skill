@@ -1,0 +1,6 @@
+# Normalize line endings to LF on checkin, across platforms
+* text=auto eol=lf
+
+# Binary assets: never touch
+*.png binary
+*.pdf binary
